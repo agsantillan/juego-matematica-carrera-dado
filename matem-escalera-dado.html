@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ruleta Matemática Mágica</title>
+    
+    <!-- Tailwind CSS para diseño responsivo rápido y limpio -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuentes infantiles redondeadas de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           ESTILOS PERSONALIZADOS Y ANIMACIONES INFANTILES
+           ========================================================= */
+        :root {
+            --font-display: 'Fredoka', 'Nunito', 'Comic Sans MS', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 45%, #fef9c3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Botones estilo juguete 3D con efecto de presión */
+        .btn-toy {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+            position: relative;
+        }
+        .btn-toy:active:not(:disabled) {
+            transform: translateY(5px);
+        }
+        .btn-toy:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-orange {
+            background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+            box-shadow: 0 7px 0 #c2410c, 0 12px 20px rgba(234, 88, 12, 0.35);
+        }
+        .btn-orange:active:not(:disabled) {
+            box-shadow: 0 2px 0 #c2410c, 0 4px 10px rgba(234, 88, 12, 0.3);
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+            box-shadow: 0 7px 0 #15803d, 0 12px 20px rgba(22, 163, 74, 0.35);
+        }
+        .btn-green:active:not(:disabled) {
+            box-shadow: 0 2px 0 #15803d, 0 4px 10px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #c084fc 0%, #a855f7 100%);
+            box-shadow: 0 7px 0 #7e22ce, 0 12px 20px rgba(147, 51, 234, 0.35);
+        }
+        .btn-purple:active:not(:disabled) {
+            box-shadow: 0 2px 0 #7e22ce, 0 4px 10px rgba(147, 51, 234, 0.3);
+        }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+            box-shadow: 0 6px 0 #1d4ed8, 0 8px 15px rgba(37, 99, 235, 0.25);
+        }
+        .btn-blue:active:not(:disabled) {
+            box-shadow: 0 2px 0 #1d4ed8, 0 3px 6px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+            box-shadow: 0 6px 0 #b91c1c, 0 8px 15px rgba(220, 38, 38, 0.25);
+        }
+        .btn-red:active:not(:disabled) {
+            box-shadow: 0 2px 0 #b91c1c, 0 3px 6px rgba(220, 38, 38, 0.25);
+        }
+
+        /* Casilleros estilo tragamonedas / ruleta */
+        .slot-box {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: inset 0 5px 10px rgba(15, 23, 42, 0.08), 0 8px 0 rgba(0, 0, 0, 0.12);
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+
+        /* Animación de giro rápido de la ruleta */
+        @keyframes slotSpin {
+            0% { transform: translateY(-6px) scale(1.03); }
+            50% { transform: translateY(6px) scale(0.97); }
+            100% { transform: translateY(-6px) scale(1.03); }
+        }
+        .spinning {
+            animation: slotSpin 0.14s infinite linear;
+            border-color: #f59e0b !important;
+        }
+
+        /* Rebote al frenar un casillero */
+        @keyframes slotPop {
+            0% { transform: scale(1.22); }
+            50% { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .slot-pop {
+            animation: slotPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Nubes flotantes de fondo */
+        @keyframes floatCloud {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(18px) translateY(-6px); }
+        }
+        .cloud-1 { animation: floatCloud 9s ease-in-out infinite; }
+        .cloud-2 { animation: floatCloud 12s ease-in-out infinite reverse; }
+
+        /* Mascota flotando suavemente */
+        @keyframes mascotBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+        .mascot-float {
+            animation: mascotBounce 2.8s ease-in-out infinite;
+        }
+
+        /* Animación de entrada para paneles y modales */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Canvas de fuegos artificiales superpuesto */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between p-3 sm:p-5">
+
+    <!-- =========================================================
+         CANVAS DE FUEGOS ARTIFICIALES (PANTALLA COMPLETA)
+         ========================================================= -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- =========================================================
+         DECORACIÓN DE FONDO EN SVG (NUBES, SOL Y ESTRELLAS)
+         ========================================================= -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <!-- Sol sonriente arriba a la izquierda -->
+        <svg class="absolute -top-6 -left-6 w-28 h-28 sm:w-36 sm:h-36 opacity-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="34" fill="#fde047" />
+            <circle cx="60" cy="60" r="28" fill="#facc15" />
+            <!-- Rayos -->
+            <g stroke="#facc15" stroke-width="6" stroke-linecap="round">
+                <line x1="60" y1="8" x2="60" y2="18" />
+                <line x1="60" y1="102" x2="60" y2="112" />
+                <line x1="8" y1="60" x2="18" y2="60" />
+                <line x1="102" y1="60" x2="112" y2="60" />
+                <line x1="23" y1="23" x2="30" y2="30" />
+                <line x1="90" y1="90" x2="97" y2="97" />
+                <line x1="97" y1="23" x2="90" y2="30" />
+                <line x1="30" y1="90" x2="23" y2="97" />
+            </g>
+        </svg>
+
+        <!-- Nube 1 -->
+        <svg class="cloud-1 absolute top-14 right-4 sm:right-16 w-28 sm:w-40 opacity-85" viewBox="0 0 160 80">
+            <path d="M35,65 L125,65 C140,65 150,55 150,42 C150,30 140,20 128,20 C124,8 112,2 98,5 C88,-2 72,0 64,12 C52,10 40,18 38,30 C25,30 15,38 15,48 C15,58 24,65 35,65 Z" fill="#ffffff"/>
+        </svg>
+
+        <!-- Nube 2 -->
+        <svg class="cloud-2 absolute bottom-20 left-2 sm:left-12 w-24 sm:w-36 opacity-75" viewBox="0 0 160 80">
+            <path d="M35,65 L125,65 C140,65 150,55 150,42 C150,30 140,20 128,20 C124,8 112,2 98,5 C88,-2 72,0 64,12 C52,10 40,18 38,30 C25,30 15,38 15,48 C15,58 24,65 35,65 Z" fill="#ffffff"/>
+        </svg>
+
+        <!-- Cohete decorativo abajo a la derecha -->
+        <svg class="hidden sm:block absolute bottom-6 right-8 w-20 h-20 opacity-80 rotate-12" viewBox="0 0 100 100">
+            <path d="M50,10 C65,25 68,50 65,70 L35,70 C32,50 35,25 50,10 Z" fill="#f43f5e"/>
+            <circle cx="50" cy="40" r="10" fill="#bae6fd" stroke="#ffffff" stroke-width="3"/>
+            <path d="M35,55 L20,75 L35,70 Z" fill="#fb923c"/>
+            <path d="M65,55 L80,75 L65,70 Z" fill="#fb923c"/>
+            <path d="M42,70 L50,90 L58,70 Z" fill="#fde047"/>
+        </svg>
+    </div>
+
+    <!-- =========================================================
+         BARRA SUPERIOR: TÍTULO, CONTADOR DE ESTRELLAS Y SONIDO
+         ========================================================= -->
+    <header class="relative z-10 w-full max-w-2xl flex items-center justify-between gap-2 bg-white/85 backdrop-blur-md px-4 py-2.5 rounded-3xl shadow-lg border-4 border-white">
+        <!-- Contador de estrellas -->
+        <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-amber-400 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span id="starCount" class="text-2xl sm:text-3xl font-bold text-amber-600 leading-none">0</span>
+        </div>
+
+        <!-- Título -->
+        <h1 class="text-lg sm:text-2xl font-bold text-sky-600 tracking-wide text-center leading-tight">
+            Ruleta Matemática
+        </h1>
+
+        <!-- Botón de sonido -->
+        <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Activar o silenciar sonido"
+            class="btn-toy bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-700 p-2.5 rounded-2xl flex items-center justify-center">
+            <!-- Icono sonido activado -->
+            <svg id="soundOnIcon" class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <!-- Icono sonido silenciado -->
+            <svg id="soundOffIcon" class="w-6 h-6 sm:w-7 sm:h-7 hidden text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+        </button>
+    </header>
+
+    <!-- =========================================================
+         CONTENEDOR PRINCIPAL DEL JUEGO
+         ========================================================= -->
+    <main class="relative z-10 w-full max-w-2xl flex-1 flex flex-col items-center justify-center my-3 sm:my-4">
+        
+        <div class="w-full bg-white/90 backdrop-blur-md rounded-[2.2rem] shadow-2xl border-4 border-white p-4 sm:p-7 flex flex-col items-center gap-5">
+            
+            <!-- Mascota simpática + globo de diálogo -->
+            <div class="flex items-center gap-3 sm:gap-4 w-full justify-center">
+                <!-- Mascota SVG (Mati el Monstruito Amigable) -->
+                <div id="mascotContainer" class="mascot-float shrink-0">
+                    <svg id="mascotSvg" class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md" viewBox="0 0 100 100">
+                        <!-- Antenita -->
+                        <line x1="50" y1="18" x2="50" y2="6" stroke="#a855f7" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="50" cy="6" r="6" fill="#fde047"/>
+                        <!-- Cuerpo -->
+                        <rect x="18" y="18" width="64" height="68" rx="30" fill="#a855f7"/>
+                        <!-- Pancita -->
+                        <ellipse cx="50" cy="68" rx="20" ry="12" fill="#d8b4fe"/>
+                        <!-- Ojos -->
+                        <circle cx="37" cy="42" r="9" fill="#ffffff"/>
+                        <circle cx="63" cy="42" r="9" fill="#ffffff"/>
+                        <circle cx="38" cy="42" r="4.5" fill="#1e293b"/>
+                        <circle cx="64" cy="42" r="4.5" fill="#1e293b"/>
+                        <circle cx="40" cy="40" r="1.8" fill="#ffffff"/>
+                        <circle cx="66" cy="40" r="1.8" fill="#ffffff"/>
+                        <!-- Mejillas -->
+                        <ellipse cx="26" cy="52" rx="5" ry="3" fill="#f472b6" opacity="0.7"/>
+                        <ellipse cx="74" cy="52" rx="5" ry="3" fill="#f472b6" opacity="0.7"/>
+                        <!-- Boca (cambia según estado) -->
+                        <path id="mascotMouth" d="M 38 56 Q 50 67 62 56" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Globo de texto de la mascota -->
+                <div class="bg-sky-50 border-3 border-sky-200 rounded-2xl px-4 py-2.5 shadow-sm max-w-md">
+                    <p id="mascotMessage" class="text-sky-800 text-base sm:text-xl font-bold leading-snug">
+                        ¡Hola! Presiona el botón naranja para girar la ruleta mágica.
+                    </p>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 BOTÓN PRINCIPAL PARA LANZAR LA OPERACIÓN (RULETA)
+                 ===================================================== -->
+            <button id="spinBtn" onclick="startRoulette()"
+                class="btn-toy btn-orange w-full max-w-md text-white text-2xl sm:text-3xl font-bold py-4 px-6 rounded-3xl flex items-center justify-center gap-3 tracking-wide">
+                <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                    <path d="M21 3v5h-5"/>
+                </svg>
+                <span>¡Girar Ruleta!</span>
+            </button>
+
+            <!-- =====================================================
+                 TABLERO DE LA OPERACIÓN (CASILLEROS GIGANTES)
+                 ===================================================== -->
+            <div class="w-full bg-gradient-to-b from-amber-100 to-amber-50 border-4 border-amber-300 rounded-3xl p-3 sm:p-5 shadow-inner">
+                <div class="flex items-center justify-center gap-2 sm:gap-4">
+                    <!-- Casillero Número 1 -->
+                    <div id="slotNum1" class="slot-box w-24 h-24 sm:w-32 sm:h-32 rounded-3xl border-4 border-sky-400 flex items-center justify-center">
+                        <span id="valNum1" class="text-5xl sm:text-7xl font-bold text-sky-600">?</span>
+                    </div>
+
+                    <!-- Casillero Signo (+ o -) -->
+                    <div id="slotSign" class="slot-box w-16 h-20 sm:w-22 sm:h-28 px-2 rounded-3xl border-4 border-rose-400 flex items-center justify-center">
+                        <span id="valSign" class="text-5xl sm:text-7xl font-bold text-rose-500">?</span>
+                    </div>
+
+                    <!-- Casillero Número 2 -->
+                    <div id="slotNum2" class="slot-box w-24 h-24 sm:w-32 sm:h-32 rounded-3xl border-4 border-emerald-400 flex items-center justify-center">
+                        <span id="valNum2" class="text-5xl sm:text-7xl font-bold text-emerald-600">?</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 ESPACIO INFERIOR: BOTÓN "ESTOY LISTO" O TECLADO DE RESPUESTA
+                 ===================================================== -->
+            <div id="actionArea" class="w-full min-h-[96px] flex flex-col items-center justify-center">
+                
+                <!-- Estado 1: Mensaje de espera inicial -->
+                <div id="waitingHint" class="text-center text-slate-400 font-bold text-lg sm:text-xl py-4">
+                    ✨ Aquí aparecerá tu botón para responder ✨
+                </div>
+
+                <!-- Estado 2: Botón "¡Estoy listo para responder!" -->
+                <button id="readyBtn" onclick="openAnswerMode()"
+                    class="hidden animate-pop-in btn-toy btn-green w-full max-w-md text-white text-2xl sm:text-3xl font-bold py-4 px-6 rounded-3xl flex items-center justify-center gap-3">
+                    <span>✋ ¡Estoy listo para responder!</span>
+                </button>
+
+                <!-- Estado 3: Zona de respuesta con recuadro gigante y teclado numérico -->
+                <div id="answerZone" class="hidden animate-pop-in w-full flex flex-col items-center gap-4">
+                    
+                    <!-- Recuadro gigante donde aparece el resultado escrito -->
+                    <div class="w-full max-w-sm flex items-center justify-center gap-3">
+                        <span class="text-4xl sm:text-5xl font-bold text-amber-500">=</span>
+                        <div id="answerDisplayBox" class="flex-1 h-20 sm:h-24 bg-purple-50 border-4 border-purple-400 rounded-3xl flex items-center justify-center shadow-inner px-4">
+                            <span id="answerDisplay" class="text-5xl sm:text-6xl font-bold text-purple-700 tracking-wider">?</span>
+                        </div>
+                    </div>
+
+                    <!-- Teclado numérico grande y colorido para niños -->
+                    <div class="w-full max-w-sm grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <button onclick="appendDigit('1')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">1</button>
+                        <button onclick="appendDigit('2')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">2</button>
+                        <button onclick="appendDigit('3')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">3</button>
+                        
+                        <button onclick="appendDigit('4')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">4</button>
+                        <button onclick="appendDigit('5')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">5</button>
+                        <button onclick="appendDigit('6')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">6</button>
+                        
+                        <button onclick="appendDigit('7')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">7</button>
+                        <button onclick="appendDigit('8')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">8</button>
+                        <button onclick="appendDigit('9')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">9</button>
+                        
+                        <!-- Botón Borrar -->
+                        <button onclick="deleteDigit()" aria-label="Borrar último número" class="btn-toy btn-red text-white text-2xl sm:text-3xl font-bold py-3 sm:py-4 rounded-2xl flex items-center justify-center">
+                            ⌫
+                        </button>
+                        
+                        <button onclick="appendDigit('0')" class="btn-toy btn-blue text-white text-3xl sm:text-4xl font-bold py-3 sm:py-4 rounded-2xl">0</button>
+                        
+                        <!-- Botón Comprobar -->
+                        <button id="checkBtn" onclick="checkAnswer()" class="btn-toy btn-green text-white text-xl sm:text-2xl font-bold py-3 sm:py-4 rounded-2xl flex items-center justify-center">
+                            ✔ ¡Listo!
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         MODAL DE FESTEJO (RESPUESTA CORRECTA)
+         ========================================================= -->
+    <div id="successModal" class="hidden fixed inset-0 z-50 bg-sky-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-pop-in bg-white border-8 border-amber-300 rounded-[2.5rem] shadow-2xl max-w-md w-full p-6 sm:p-8 flex flex-col items-center text-center gap-4">
+            <!-- Ilustración SVG de Trofeo / Estrella celebrando -->
+            <svg class="w-32 h-32 sm:w-40 sm:h-40 drop-shadow-lg" viewBox="0 0 140 140">
+                <!-- Destellos -->
+                <circle cx="25" cy="30" r="6" fill="#fb923c"/>
+                <circle cx="115" cy="35" r="7" fill="#38bdf8"/>
+                <circle cx="20" cy="95" r="5" fill="#4ade80"/>
+                <circle cx="120" cy="90" r="6" fill="#f472b6"/>
+                <!-- Estrella gigante -->
+                <path d="M70,12 L86,46 L124,51 L96,77 L103,115 L70,97 L37,115 L44,77 L16,51 L54,46 Z" fill="#facc15" stroke="#eab308" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Carita feliz en la estrella -->
+                <circle cx="56" cy="64" r="5" fill="#713f12"/>
+                <circle cx="84" cy="64" r="5" fill="#713f12"/>
+                <circle cx="58" cy="62" r="2" fill="#ffffff"/>
+                <circle cx="86" cy="62" r="2" fill="#ffffff"/>
+                <path d="M56,78 Q70,92 84,78" fill="none" stroke="#713f12" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="47" cy="74" rx="5" ry="3" fill="#fb7185" opacity="0.8"/>
+                <ellipse cx="93" cy="74" rx="5" ry="3" fill="#fb7185" opacity="0.8"/>
+            </svg>
+
+            <h2 class="text-4xl sm:text-5xl font-bold text-emerald-500">¡Genial!</h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700">¡Lo lograste! ¡Ganaste una estrella!</p>
+            
+            <div id="successEquation" class="bg-emerald-50 border-2 border-emerald-200 px-5 py-2 rounded-2xl text-2xl sm:text-3xl font-bold text-emerald-700">
+                12 + 5 = 17
+            </div>
+
+            <button onclick="nextRound()" class="btn-toy btn-orange w-full text-white text-2xl sm:text-3xl font-bold py-4 px-6 rounded-3xl mt-2">
+                🎲 ¡Nueva Operación!
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL DE ÁNIMO (RESPUESTA ERRÓNEA)
+         ========================================================= -->
+    <div id="errorModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-pop-in bg-white border-8 border-rose-300 rounded-[2.5rem] shadow-2xl max-w-md w-full p-6 sm:p-8 flex flex-col items-center text-center gap-4">
+            <!-- Ilustración SVG tierna de ánimo (Nube amigable con curita/sonrisa) -->
+            <svg class="w-32 h-32 sm:w-36 sm:h-36 drop-shadow-md" viewBox="0 0 140 120">
+                <path d="M30,95 L110,95 C124,95 134,84 134,70 C134,58 124,47 112,47 C108,30 94,18 76,20 C64,10 44,14 36,30 C22,30 10,42 10,58 C10,78 18,95 30,95 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="5"/>
+                <!-- Ojitos tiernos -->
+                <circle cx="54" cy="58" r="5.5" fill="#0f172a"/>
+                <circle cx="86" cy="58" r="5.5" fill="#0f172a"/>
+                <circle cx="56" cy="56" r="2" fill="#ffffff"/>
+                <circle cx="88" cy="56" r="2" fill="#ffffff"/>
+                <!-- Sonrisita de ánimo -->
+                <path d="M60,72 Q70,80 80,72" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+                <!-- Mejillas -->
+                <ellipse cx="44" cy="67" rx="5" ry="3" fill="#fda4af"/>
+                <ellipse cx="96" cy="67" rx="5" ry="3" fill="#fda4af"/>
+            </svg>
+
+            <h2 class="text-3xl sm:text-4xl font-bold text-rose-500">¡Casi, casi!</h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700">¡Vuelve a intentarlo, tú puedes!</p>
+
+            <!-- Botón grande para reintentar la misma operación -->
+            <button onclick="retrySameOperation()" class="btn-toy btn-purple w-full text-white text-2xl sm:text-3xl font-bold py-4 px-6 rounded-3xl mt-1">
+                🔄 ¡Intentar de nuevo!
+            </button>
+
+            <!-- Botón pequeño secundario para cambiar de operación -->
+            <button onclick="changeOperationFromError()" class="text-slate-400 hover:text-sky-600 font-bold text-base sm:text-lg underline mt-1 py-1">
+                Cambiar por otra operación
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LÓGICA DEL JUEGO, AUDIO WEB API Y FUEGOS ARTIFICIALES
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           1. ESTADO GLOBAL DEL JUEGO
+           ========================================================= */
+        let num1 = 0;
+        let num2 = 0;
+        let operator = '+';
+        let correctAnswer = 0;
+        let userAnswer = '';
+        let stars = 0;
+        let isSpinning = false;
+        let isAnswering = false;
+        let soundEnabled = true;
+
+        // Referencias al DOM
+        const valNum1El = document.getElementById('valNum1');
+        const valSignEl = document.getElementById('valSign');
+        const valNum2El = document.getElementById('valNum2');
+        const slotNum1El = document.getElementById('slotNum1');
+        const slotSignEl = document.getElementById('slotSign');
+        const slotNum2El = document.getElementById('slotNum2');
+
+        const spinBtn = document.getElementById('spinBtn');
+        const waitingHint = document.getElementById('waitingHint');
+        const readyBtn = document.getElementById('readyBtn');
+        const answerZone = document.getElementById('answerZone');
+        const answerDisplay = document.getElementById('answerDisplay');
+        const starCountEl = document.getElementById('starCount');
+        const mascotMessage = document.getElementById('mascotMessage');
+        const mascotMouth = document.getElementById('mascotMouth');
+
+        const successModal = document.getElementById('successModal');
+        const successEquation = document.getElementById('successEquation');
+        const errorModal = document.getElementById('errorModal');
+
+        /* =========================================================
+           2. MOTOR DE SONIDO (WEB AUDIO API - 100% AUTOCONTENIDO)
+           ========================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+            if (soundEnabled) {
+                initAudio();
+                playPopSound();
+            }
+        }
+
+        // Sonido tic-tac de la ruleta
+        function playTickSound(pitch = 600) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(pitch * 0.5, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.055);
+            } catch (e) {}
+        }
+
+        // Sonido alegre al frenar un casillero o tocar un botón
+        function playPopSound(freq = 520) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.4, audioCtx.currentTime + 0.09);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.11);
+            } catch (e) {}
+        }
+
+        // Fanfarria alegre de victoria + explosiones de fuegos artificiales
+        function playVictoryFanfare() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                // Notas de fanfarria: Do5, Mi5, Sol5, Do6
+                const notes = [
+                    { f: 523.25, t: 0.0, d: 0.14 },
+                    { f: 659.25, t: 0.12, d: 0.14 },
+                    { f: 783.99, t: 0.24, d: 0.14 },
+                    { f: 1046.50, t: 0.36, d: 0.45 }
+                ];
+                notes.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
+                    gain.gain.setValueAtTime(0.25, now + n.t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d + 0.02);
+                });
+
+                // Sonido suave de explosiones de fuegos artificiales
+                setTimeout(() => playFireworkPop(), 300);
+                setTimeout(() => playFireworkPop(), 750);
+                setTimeout(() => playFireworkPop(), 1200);
+            } catch (e) {}
+        }
+
+        // Explosión suave de fuego artificial (ruido blanco filtrado)
+        function playFireworkPop() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const bufferSize = audioCtx.sampleRate * 0.25;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start();
+            } catch (e) {}
+        }
+
+        // Sonido simpático de error (descenso cómico suave "boing")
+        function playErrorSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(170, now + 0.35);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           3. EXPRESIONES DE LA MASCOTA
+           ========================================================= */
+        function setMascotState(state, text) {
+            mascotMessage.textContent = text;
+            if (state === 'happy') {
+                mascotMouth.setAttribute('d', 'M 38 56 Q 50 67 62 56');
+            } else if (state === 'excited') {
+                mascotMouth.setAttribute('d', 'M 38 54 Q 50 72 62 54');
+            } else if (state === 'thinking') {
+                mascotMouth.setAttribute('d', 'M 42 60 Q 50 58 58 60');
+            }
+        }
+
+        /* =========================================================
+           4. LÓGICA DE LA RULETA Y OPERACIONES ALEATORIAS
+           ========================================================= */
+        function generateRandomOperation() {
+            // Elegir suma o resta al azar
+            operator = Math.random() < 0.5 ? '+' : '-';
+
+            // Generar números de 1 o 2 cifras (entre 1 y 99)
+            // Mezclamos probabilidades para que salgan tanto de 1 cifra como de 2 cifras
+            const pickNumber = () => {
+                return Math.random() < 0.35
+                    ? Math.floor(Math.random() * 9) + 1   // 1 a 9
+                    : Math.floor(Math.random() * 90) + 10; // 10 a 99
+            };
+
+            let a = pickNumber();
+            let b = pickNumber();
+
+            // En restas, asegurar siempre que el primero sea mayor o igual al segundo
+            if (operator === '-' && a < b) {
+                [a, b] = [b, a];
+            }
+
+            num1 = a;
+            num2 = b;
+            correctAnswer = operator === '+' ? (num1 + num2) : (num1 - num2);
+        }
+
+        function startRoulette() {
+            if (isSpinning) return;
+            initAudio();
+            isSpinning = true;
+            isAnswering = false;
+            userAnswer = '';
+
+            // Ocultar paneles inferiores y desactivar botón mientras gira
+            spinBtn.disabled = true;
+            waitingHint.classList.add('hidden');
+            readyBtn.classList.add('hidden');
+            answerZone.classList.add('hidden');
+
+            setMascotState('excited', '¡Wuuu! ¡La ruleta está girando!');
+
+            // Generar la operación final
+            generateRandomOperation();
+
+            // Activar clases de giro en los 3 casilleros
+            slotNum1El.classList.add('spinning');
+            slotSignEl.classList.add('spinning');
+            slotNum2El.classList.add('spinning');
+            slotNum1El.classList.remove('slot-pop');
+            slotSignEl.classList.remove('slot-pop');
+            slotNum2El.classList.remove('slot-pop');
+
+            let tickCount = 0;
+            let stop1 = false;
+            let stop2 = false;
+
+            // Intervalo rápido de giro
+            const spinInterval = setInterval(() => {
+                tickCount++;
+                playTickSound(500 + (tickCount % 4) * 70);
+
+                if (!stop1) {
+                    valNum1El.textContent = Math.floor(Math.random() * 99) + 1;
+                }
+                if (!stop2) {
+                    valSignEl.textContent = Math.random() < 0.5 ? '+' : '−';
+                }
+                valNum2El.textContent = Math.floor(Math.random() * 99) + 1;
+
+                // Frenar casillero 1
+                if (tickCount === 12) {
+                    stop1 = true;
+                    slotNum1El.classList.remove('spinning');
+                    slotNum1El.classList.add('slot-pop');
+                    valNum1El.textContent = num1;
+                    playPopSound(520);
+                }
+
+                // Frenar casillero 2 (Signo)
+                if (tickCount === 18) {
+                    stop2 = true;
+                    slotSignEl.classList.remove('spinning');
+                    slotSignEl.classList.add('slot-pop');
+                    valSignEl.textContent = operator === '-' ? '−' : '+';
+                    playPopSound(640);
+                }
+
+                // Frenar casillero 3 y terminar ruleta
+                if (tickCount === 25) {
+                    clearInterval(spinInterval);
+                    slotNum2El.classList.remove('spinning');
+                    slotNum2El.classList.add('slot-pop');
+                    valNum2El.textContent = num2;
+                    playPopSound(780);
+
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+
+                    // Mostrar botón "¡Estoy listo para responder!"
+                    readyBtn.classList.remove('hidden');
+                    setMascotState('happy', '¡Genial! Piensa el resultado y toca el botón verde.');
+                }
+            }, 75);
+        }
+
+        /* =========================================================
+           5. FLUJO DE RESPUESTA Y TECLADO
+           ========================================================= */
+        function openAnswerMode() {
+            playPopSound(600);
+            isAnswering = true;
+            userAnswer = '';
+            updateAnswerDisplay();
+
+            readyBtn.classList.add('hidden');
+            answerZone.classList.remove('hidden');
+            setMascotState('thinking', '¿Cuál es el resultado? Escríbelo aquí abajo.');
+        }
+
+        function appendDigit(digit) {
+            if (!isAnswering) return;
+            // Máximo 3 cifras (la suma máxima es 99 + 99 = 198)
+            if (userAnswer.length >= 3) return;
+            playPopSound(480 + parseInt(digit, 10) * 35);
+            userAnswer += digit;
+            updateAnswerDisplay();
+        }
+
+        function deleteDigit() {
+            if (!isAnswering || userAnswer.length === 0) return;
+            playPopSound(320);
+            userAnswer = userAnswer.slice(0, -1);
+            updateAnswerDisplay();
+        }
+
+        function updateAnswerDisplay() {
+            answerDisplay.textContent = userAnswer === '' ? '?' : userAnswer;
+        }
+
+        function checkAnswer() {
+            if (!isAnswering || userAnswer === '') {
+                // Pequeño aviso visual si apretó sin escribir nada
+                playErrorSound();
+                setMascotState('thinking', '¡Primero escribe un número con el teclado!');
+                return;
+            }
+
+            const numericAnswer = parseInt(userAnswer, 10);
+            if (numericAnswer === correctAnswer) {
+                // ¡RESPUESTA CORRECTA!
+                stars++;
+                starCountEl.textContent = stars;
+                const signSymbol = operator === '-' ? '−' : '+';
+                successEquation.textContent = `${num1} ${signSymbol} ${num2} = ${correctAnswer}`;
+                
+                successModal.classList.remove('hidden');
+                playVictoryFanfare();
+                startFireworks();
+            } else {
+                // RESPUESTA ERRÓNEA
+                errorModal.classList.remove('hidden');
+                playErrorSound();
+            }
+        }
+
+        function nextRound() {
+            stopFireworks();
+            successModal.classList.add('hidden');
+            startRoulette();
+        }
+
+        function retrySameOperation() {
+            playPopSound(520);
+            errorModal.classList.add('hidden');
+            userAnswer = '';
+            updateAnswerDisplay();
+            setMascotState('happy', '¡Muy bien! Inténtalo otra vez, ¡tú puedes!');
+        }
+
+        function changeOperationFromError() {
+            errorModal.classList.add('hidden');
+            startRoulette();
+        }
+
+        // Soporte para teclado físico (números, Backspace y Enter)
+        window.addEventListener('keydown', (e) => {
+            // Si algún modal está abierto, Enter permite avanzar/reintentar
+            if (!successModal.classList.contains('hidden')) {
+                if (e.key === 'Enter') nextRound();
+                return;
+            }
+            if (!errorModal.classList.contains('hidden')) {
+                if (e.key === 'Enter') retrySameOperation();
+                return;
+            }
+
+            if (isAnswering) {
+                if (e.key >= '0' && e.key <= '9') {
+                    appendDigit(e.key);
+                } else if (e.key === 'Backspace') {
+                    deleteDigit();
+                } else if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            }
+        });
+
+        /* =========================================================
+           6. ANIMACIÓN DE FUEGOS ARTIFICIALES EN HTML5 CANVAS
+           ========================================================= */
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let fireworksActive = false;
+        let fireworkTimer = null;
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const fireworkColors = [
+            '#f43f5e', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc', '#f472b6'
+        ];
+
+        function createExplosion(x, y) {
+            const count = 42;
+            const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.2);
+                const speed = Math.random() * 5.5 + 2.5;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.012,
+                    color: Math.random() < 0.3 ? '#ffffff' : color,
+                    size: Math.random() * 4 + 3
+                });
+            }
+        }
+
+        function animateFireworks() {
+            if (!fireworksActive && particles.length === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                animationFrameId = null;
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.08; // gravedad suave
+                p.vx *= 0.98;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(animateFireworks);
+        }
+
+        function startFireworks() {
+            fireworksActive = true;
+            // Lanzar explosiones iniciales
+            createExplosion(canvas.width * 0.25, canvas.height * 0.3);
+            createExplosion(canvas.width * 0.75, canvas.height * 0.28);
+            createExplosion(canvas.width * 0.5, canvas.height * 0.22);
+
+            if (!animationFrameId) {
+                animateFireworks();
+            }
+
+            // Seguir lanzando fuegos artificiales mientras el modal esté abierto
+            clearInterval(fireworkTimer);
+            fireworkTimer = setInterval(() => {
+                if (!fireworksActive) return;
+                const rx = canvas.width * (0.15 + Math.random() * 0.7);
+                const ry = canvas.height * (0.15 + Math.random() * 0.45);
+                createExplosion(rx, ry);
+            }, 550);
+        }
+
+        function stopFireworks() {
+            fireworksActive = false;
+            clearInterval(fireworkTimer);
+            particles = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+</body>
+</html>
